@@ -1,160 +1,476 @@
 "use client"
 
-import * as React from "react"
+import type React from "react"
+import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import * as z from "zod"
+import type { Locale } from "@/types/locale"
+import { getTranslations } from "@/lib/translations"
 import { Button } from "@/components/ui/button"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { toast } from "@/components/ui/use-toast"
-import { Icons } from "@/components/icons"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
+import { useAuth } from "@/components/providers/auth-provider"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Progress } from "@/components/ui/progress"
+import { validatePassword, getPasswordStrength } from "@/lib/password-validation"
+import { Logo } from "@/components/ui/logo"
 import { Eye, EyeOff } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useCountries } from "@/hooks/use-countries"
+import { useIndustries } from "@/hooks/use-industries"
+import { usePhonePrefixes } from "@/hooks/use-phone-prefixes"
 
-const formSchema = z
-  .object({
-    name: z.string().min(2, {
-      message: "Le nom doit contenir au moins 2 caractères.",
-    }),
-    email: z.string().email({
-      message: "Veuillez entrer une adresse e-mail valide.",
-    }),
-    password: z.string().min(8, {
-      message: "Le mot de passe doit contenir au moins 8 caractères.",
-    }),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Les mots de passe ne correspondent pas",
-    path: ["confirmPassword"],
-  })
-
-export function SignUpForm() {
+export function SignUpForm({ locale }: { locale: Locale }) {
+  const t = getTranslations(locale)
+  const { signUp } = useAuth()
   const router = useRouter()
-  const [isLoading, setIsLoading] = React.useState<boolean>(false)
-  const [showPassword, setShowPassword] = React.useState<boolean>(false)
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState<boolean>(false)
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    },
+  const [step, setStep] = useState(1)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState("")
+  const [validationErrors, setValidationErrors] = useState<string[]>([])
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
+  const { countries, isLoading: isLoadingCountries } = useCountries()
+  const { industries, isLoading: isLoadingIndustries } = useIndustries()
+  const { phonePrefixes, isLoading: isLoadingPhonePrefixes } = usePhonePrefixes()
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    confirmPassword: "",
+    firstName: "",
+    lastName: "",
+    phonePrefix: "",
+    phoneNumber: "",
+    country: "",
+    companyName: "",
+    industry: "",
+    position: "",
   })
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  const updateFormData = (field: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }))
+
+    setError("")
+
+    if (field === "password") {
+      const validation = validatePassword(value)
+      setValidationErrors(validation.errors)
+      if (formData.confirmPassword && value !== formData.confirmPassword) {
+        setValidationErrors((prev) => [...prev.filter((e) => !e.includes("match")), "Passwords do not match"])
+      } else if (formData.confirmPassword) {
+        setValidationErrors((prev) => prev.filter((e) => !e.includes("match")))
+      }
+    }
+
+    if (field === "confirmPassword") {
+      if (value !== formData.password) {
+        setValidationErrors((prev) => [...prev.filter((e) => !e.includes("match")), "Passwords do not match"])
+      } else {
+        setValidationErrors((prev) => prev.filter((e) => !e.includes("match")))
+      }
+    }
+  }
+
+  const handleNext = () => {
+    if (step === 1) {
+      if (!formData.email || !formData.password || !formData.confirmPassword) {
+        setError("Please fill in all required fields")
+        return
+      }
+
+      if (formData.password !== formData.confirmPassword) {
+        setError("Passwords do not match")
+        return
+      }
+
+      const validation = validatePassword(formData.password)
+      if (!validation.isValid) {
+        setValidationErrors(validation.errors)
+        setError("Please fix the password issues")
+        return
+      }
+    } else if (step === 2) {
+      if (!formData.firstName || !formData.lastName) {
+        setError("Please fill in all required fields")
+        return
+      }
+    }
+
+    setError("")
+    setStep((prev) => prev + 1)
+  }
+
+  const handleBack = () => {
+    setStep((prev) => prev - 1)
+    setError("")
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
     setIsLoading(true)
 
     try {
-      // TODO: Implement sign up logic
-      console.log(values)
-      toast({
-        title: "Succès",
-        description: "Votre compte a été créé.",
-      })
-      router.push("/")
+      const selectedPrefix = phonePrefixes.find((p) => p.value === formData.phonePrefix)
+      const prefixDisplay = selectedPrefix ? selectedPrefix.displayValue : ""
+      const userData = {
+        email: formData.email,
+        password: formData.password,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        phoneNumber:
+          formData.phoneNumber && formData.phonePrefix ? `${prefixDisplay} ${formData.phoneNumber}` : undefined,
+        country: formData.country || undefined,
+        companyName: formData.companyName || undefined,
+        industry: formData.industry || undefined,
+        position: formData.position || undefined,
+        role: "Participant" as const, 
+      }
+
+      const success = await signUp(userData)
+
+      if (success) {
+        router.push(`/${locale}`)
+      } else {
+        setError("Failed to create account")
+      }
     } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Une erreur s'est produite. Veuillez réessayer.",
-        variant: "destructive",
-      })
+      setError("An error occurred during sign up")
+      console.error(error)
     } finally {
       setIsLoading(false)
     }
   }
 
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword)
+  }
+
+  const toggleConfirmPasswordVisibility = () => {
+    setShowConfirmPassword(!showConfirmPassword)
+  }
+
+  const passwordStrength = getPasswordStrength(formData.password)
+  const strengthPercentage = passwordStrength === "weak" ? 33 : passwordStrength === "medium" ? 66 : 100
+  const strengthColor =
+    passwordStrength === "weak" ? "bg-destructive" : passwordStrength === "medium" ? "bg-yellow-500" : "bg-green-500"
+
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-white">Nom</FormLabel>
-              <FormControl>
-                <Input placeholder="Jean Dupont" {...field} className="bg-white/50" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-white">E-mail</FormLabel>
-              <FormControl>
-                <Input placeholder="nom@exemple.com" {...field} className="bg-white/50" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-white">Mot de passe</FormLabel>
-              <FormControl>
+    <Card className="border-accent/20">
+      <CardHeader className="bg-accent/5 rounded-t-lg py-3">
+        <div className="flex justify-center mb-2">
+          <Logo className="h-8 w-auto" />
+        </div>
+        <CardTitle className="text-center text-accent text-lg">{`Step ${step} - ${step === 1 ? t.auth.step1 : step === 2 ? t.auth.step2 : t.auth.step3}`}</CardTitle>
+      </CardHeader>
+
+      <CardContent className="pt-3 pb-4">
+        <form onSubmit={handleSubmit}>
+          {step === 1 && (
+            <div className="grid gap-3">
+              <div className="grid gap-1">
+                <Label htmlFor="email" className="text-sm">
+                  {t.auth.email}
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={formData.email}
+                  onChange={(e) => updateFormData("email", e.target.value)}
+                  required
+                  className="h-8 text-sm"
+                />
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="password" className="text-sm">
+                  {t.auth.password}
+                </Label>
                 <div className="relative">
-                  <Input type={showPassword ? "text" : "password"} {...field} className="bg-white/50" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={formData.password}
+                    onChange={(e) => updateFormData("password", e.target.value)}
+                    required
+                    className="h-8 text-sm"
+                  />
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
+                    size="icon"
+                    className="absolute right-0 top-0 h-full px-2 text-muted-foreground"
+                    onClick={togglePasswordVisibility}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4 text-white" /> : <Eye className="h-4 w-4 text-white" />}
+                    {showPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                   </Button>
                 </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="confirmPassword"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-white">Confirmer le mot de passe</FormLabel>
-              <FormControl>
+                {formData.password && (
+                  <div className="mt-1 space-y-0.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Password strength</span>
+                      <span className="text-xs capitalize">{passwordStrength}</span>
+                    </div>
+                    <Progress value={strengthPercentage} className={`h-1 ${strengthColor}`} />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="confirmPassword" className="text-sm">
+                  {t.auth.confirmPassword}
+                </Label>
                 <div className="relative">
-                  <Input type={showConfirmPassword ? "text" : "password"} {...field} className="bg-white/50" />
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={formData.confirmPassword}
+                    onChange={(e) => updateFormData("confirmPassword", e.target.value)}
+                    required
+                    className="h-8 text-sm"
+                  />
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    size="icon"
+                    className="absolute right-0 top-0 h-full px-2 text-muted-foreground"
+                    onClick={toggleConfirmPasswordVisibility}
                   >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-4 w-4 text-white" />
+                    {showConfirmPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                  </Button>
+                </div>
+              </div>
+
+              {validationErrors.length > 0 && (
+                <Alert variant="destructive" className="py-2">
+                  <AlertDescription>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      {validationErrors.map((error, index) => (
+                        <li key={index} className="text-xs">
+                          {error}
+                        </li>
+                      ))}
+                    </ul>
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="grid gap-3">
+              <div className="grid gap-1">
+                <Label htmlFor="firstName" className="text-sm">
+                  {t.auth.firstName}
+                </Label>
+                <Input
+                  id="firstName"
+                  type="text"
+                  value={formData.firstName}
+                  onChange={(e) => updateFormData("firstName", e.target.value)}
+                  required
+                  className="h-8 text-sm"
+                />
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="lastName" className="text-sm">
+                  {t.auth.lastName}
+                </Label>
+                <Input
+                  id="lastName"
+                  type="text"
+                  value={formData.lastName}
+                  onChange={(e) => updateFormData("lastName", e.target.value)}
+                  required
+                  className="h-8 text-sm"
+                />
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="phoneNumber" className="text-sm">
+                  {t.auth.phone}
+                </Label>
+                <div className="flex gap-2">
+                  <div className="w-[120px]">
+                    <Select
+                      value={formData.phonePrefix}
+                      onValueChange={(value) => updateFormData("phonePrefix", value)}
+                      disabled={isLoadingPhonePrefixes}
+                    >
+                      <SelectTrigger className="h-8 text-sm">
+                        <SelectValue placeholder="Prefix" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-[200px] overflow-y-auto">
+                        {isLoadingPhonePrefixes ? (
+                          <SelectItem value="loading" disabled>
+                            Loading...
+                          </SelectItem>
+                        ) : (
+                          phonePrefixes.map((prefix) => (
+                            <SelectItem key={prefix.value} value={prefix.value} className="text-sm">
+                              <span className="flex items-center gap-2">
+                                <span className="font-medium">{prefix.displayValue}</span>
+                                <span className="text-muted-foreground text-xs">
+                                  ({prefix.label.split(" ").pop()?.replace(/[()]/g, "")})
+                                </span>
+                              </span>
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Input
+                    id="phoneNumber"
+                    type="tel"
+                    value={formData.phoneNumber}
+                    onChange={(e) => updateFormData("phoneNumber", e.target.value)}
+                    className="flex-1 h-8 text-sm"
+                    placeholder="Phone number"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="country" className="text-sm">
+                  Country
+                </Label>
+                <Select
+                  value={formData.country}
+                  onValueChange={(value) => updateFormData("country", value)}
+                  disabled={isLoadingCountries}
+                >
+                  <SelectTrigger className="h-8 text-sm">
+                    <SelectValue placeholder="Select country" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[200px]">
+                    {isLoadingCountries ? (
+                      <SelectItem value="loading" disabled>
+                        Loading countries...
+                      </SelectItem>
                     ) : (
-                      <Eye className="h-4 w-4 text-white" />
+                      countries.map((country) => (
+                        <SelectItem key={country.value} value={country.value} className="text-sm">
+                          {country.label}
+                        </SelectItem>
+                      ))
                     )}
-                  </Button>
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           )}
-        />
-        <Button type="submit" className="w-full bg-white text-primary hover:bg-white/90" disabled={isLoading}>
-          {isLoading && <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />}
-          Créer un compte
-        </Button>
-      </form>
-    </Form>
+
+          {step === 3 && (
+            <div className="grid gap-3">
+              <div className="grid gap-1">
+                <Label htmlFor="companyName" className="text-sm">
+                  {t.auth.company}
+                </Label>
+                <Input
+                  id="companyName"
+                  type="text"
+                  value={formData.companyName}
+                  onChange={(e) => updateFormData("companyName", e.target.value)}
+                  className="h-8 text-sm"
+                />
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="industry" className="text-sm">
+                  {t.auth.industry}
+                </Label>
+                <Select
+                  value={formData.industry}
+                  onValueChange={(value) => updateFormData("industry", value)}
+                  disabled={isLoadingIndustries}
+                >
+                  <SelectTrigger className="h-8 text-sm">
+                    <SelectValue placeholder="Select industry" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[200px]">
+                    {isLoadingIndustries ? (
+                      <SelectItem value="loading" disabled>
+                        Loading industries...
+                      </SelectItem>
+                    ) : (
+                      industries.map((industry) => (
+                        <SelectItem key={industry.value} value={industry.value} className="text-sm">
+                          {industry.label}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-1">
+                <Label htmlFor="position" className="text-sm">
+                  {t.auth.jobTitle}
+                </Label>
+                <Input
+                  id="position"
+                  type="text"
+                  value={formData.position}
+                  onChange={(e) => updateFormData("position", e.target.value)}
+                  className="h-8 text-sm"
+                />
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <Alert variant="destructive" className="mt-3 py-2">
+              <AlertDescription className="text-xs">{error}</AlertDescription>
+            </Alert>
+          )}
+        </form>
+      </CardContent>
+
+      <CardFooter className="flex flex-col gap-3 py-3">
+        <div className="flex w-full justify-between">
+          {step > 1 ? (
+            <Button type="button" variant="outline" className="h-8 text-sm px-3" onClick={handleBack}>
+              {t.common.back}
+            </Button>
+          ) : (
+            <div></div>
+          )}
+
+          {step < 3 ? (
+            <Button type="button" onClick={handleNext} className="h-8 text-sm px-3 bg-accent hover:bg-accent/90">
+              {t.common.next}
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              onClick={handleSubmit}
+              disabled={isLoading}
+              className="h-8 text-sm px-3 bg-accent hover:bg-accent/90"
+            >
+              {isLoading ? t.common.loading : t.auth.createAccount}
+            </Button>
+          )}
+        </div>
+
+
+        <div className="text-center text-xs">
+          {t.auth.hasAccount}{" "}
+          <Link href={`/${locale}/sign-in`} className="font-medium text-accent hover:underline">
+            {t.auth.signIn}
+          </Link>
+        </div>
+      </CardFooter>
+    </Card>
   )
 }
-
