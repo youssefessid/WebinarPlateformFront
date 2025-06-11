@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { LanguageProvider } from "@/components/providers/language-provider"
 import { AuthProvider } from "@/components/providers/auth-provider"
+import { Chatbot } from "@/components/chat/chatbot"
 
 export default async function LocaleLayout({
   children,
@@ -12,8 +13,7 @@ export default async function LocaleLayout({
   children: React.ReactNode
   params: Promise<{ locale: Locale }>
 }) {
-
-  const { locale } = await params;
+  const { locale } = await params
 
   const validLocale: Locale = locale && (locale === "en" || locale === "fr") ? locale : "en"
 
@@ -24,6 +24,7 @@ export default async function LocaleLayout({
           <Header locale={validLocale} />
           <main className="flex-1">{children}</main>
           <Footer locale={validLocale} />
+          <Chatbot />
         </div>
       </AuthProvider>
     </LanguageProvider>
