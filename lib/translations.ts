@@ -250,7 +250,25 @@ export interface Translations {
       youtube: string
     }
     copyright: string
+    
   }
+  chat: {
+    title: string;
+    placeholder: string;
+    send: string;
+    thinking: string;
+    error: string;
+    authRequired: string;
+    welcome: string;
+    retry: string;
+    clear: string;
+    minimize: string;
+    maximize: string;
+    close: string;
+    typing: string;
+    online: string;
+    offline: string;
+}
 }
 
 const translations: Record<Locale, Translations> = {
@@ -507,6 +525,23 @@ const translations: Record<Locale, Translations> = {
       },
       copyright: "© 2024 WebinarPlatform. All rights reserved.",
     },
+    chat: {
+      title: "Webinova Assistant",
+      placeholder: "Type your message here...",
+      send: "Send",
+      thinking: "AI is thinking...",
+      error: "Failed to send message",
+      authRequired: "You must be logged in to use the chatbot",
+      welcome: "Hello! I'm your AI assistant. How can I help you today?",
+      retry: "Retry",
+      clear: "Clear Chat",
+      minimize: "Minimize",
+      maximize: "Maximize",
+      close: "Close Chat",
+      typing: "Typing...",
+      online: "Online",
+      offline: "Offline",
+    },
   },
   fr: {
           language:
@@ -760,6 +795,24 @@ const translations: Record<Locale, Translations> = {
         youtube: "YouTube",
       },
       copyright: "© 2024 WebinarPlatform. Tous droits réservés.",
+
+    },
+          chat: {
+      title: "Webinova Assistant",
+      placeholder: "Tapez votre message ici...",
+      send: "Envoyer",
+      thinking: "L'IA réfléchit...",
+      error: "Échec de l'envoi du message",
+      authRequired: "Vous devez être connecté pour utiliser le chatbot",
+      welcome: "Bonjour ! Je suis votre assistant IA. Comment puis-je vous aider aujourd'hui ?",
+      retry: "Réessayer",
+      clear: "Effacer le chat",
+      minimize: "Réduire",
+      maximize: "Agrandir",
+      close: "Fermer le chat",
+      typing: "En train de taper...",
+      online: "En ligne",
+      offline: "Hors ligne",
     },
   },
 }
