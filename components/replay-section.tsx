@@ -103,4 +103,3 @@ export function ReplaySection({ selectedCategory }: ReplaySectionProps) {
     </div>
   )
 }
-

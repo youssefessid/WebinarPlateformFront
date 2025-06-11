@@ -21,7 +21,7 @@ import { UserAvatar } from "@/components/ui/user-avatar"
 import { Logo } from "@/components/ui/logo"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { useAuth } from "@/components/providers/auth-provider"
-import { Search, Menu, Globe, ChevronRight } from "lucide-react"
+import { Menu, Globe, ChevronRight } from "lucide-react"
 import { motion } from "framer-motion"
 import { CategoriesDropdown } from "@/components/layout/categories-dropdown"
 import type { Category } from "@/types/category"
@@ -34,16 +34,10 @@ export function Header({ locale }: { locale: Locale | undefined }) {
   const pathname = usePathname()
   const router = useRouter()
   const { user, signOut } = useAuth()
-  const [searchQuery, setSearchQuery] = useState("")
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      router.push(`/${validLocale}/webinars?search=${encodeURIComponent(searchQuery)}`)
-    }
-  }
+
 
   const switchLanguage = (newLocale: Locale) => {
     const currentPath = pathname?.split("/").slice(2).join("/") || ""
@@ -88,7 +82,7 @@ export function Header({ locale }: { locale: Locale | undefined }) {
               <NavigationMenuItem>
                 <Link href={`/${validLocale}`} legacyBehavior passHref>
                   <NavigationMenuLink className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50">
-                    {t.nav.home}
+                    {t.navigation.home}
                   </NavigationMenuLink>
                 </Link>
               </NavigationMenuItem>
@@ -96,7 +90,7 @@ export function Header({ locale }: { locale: Locale | undefined }) {
               <NavigationMenuItem>
                 <Link href={`/${validLocale}/webinars`} legacyBehavior passHref>
                   <NavigationMenuLink className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50">
-                    {t.nav.webinars}
+                    {t.navigation.webinars}
                   </NavigationMenuLink>
                 </Link>
               </NavigationMenuItem>
@@ -109,16 +103,6 @@ export function Header({ locale }: { locale: Locale | undefined }) {
         </div>
 
         <div className="flex items-center gap-4">
-          <form onSubmit={handleSearch} className="hidden md:flex relative w-60">
-            <Input
-              type="search"
-              placeholder={t.common.search}
-              className="pr-8 rounded-full"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          </form>
 
           <ThemeToggle />
 
@@ -130,8 +114,8 @@ export function Header({ locale }: { locale: Locale | undefined }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => switchLanguage("en")}>English</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => switchLanguage("fr")}>Français</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => switchLanguage("en")}>{t.language.eng}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => switchLanguage("fr")}>{t.language.franc}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -144,21 +128,21 @@ export function Header({ locale }: { locale: Locale | undefined }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
-                  <Link href={`/${validLocale}/profile`}>{t.nav.profile}</Link>
+                  <Link href={`/${validLocale}/profile`}>{t.navigation.profile}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href={`/${validLocale}/profile/webinars`}>{t.profile.myWebinars}</Link>
+                  <Link href={`/${validLocale}/profile/webinars`}>{t.navigation.myWebinars}</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={signOut}>{t.nav.signOut}</DropdownMenuItem>
+                <DropdownMenuItem onClick={signOut}>{t.auth.signOut}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <div className="hidden md:flex gap-2">
               <Button variant="ghost" asChild className="rounded-full">
-                <Link href={`/${validLocale}/sign-in`}>{t.nav.signIn}</Link>
+                <Link href={`/${validLocale}/sign-in`}>{t.navigation.signIn}</Link>
               </Button>
               <Button asChild className="rounded-full">
-                <Link href={`/${validLocale}/sign-up`}>{t.nav.signUp}</Link>
+                <Link href={`/${validLocale}/sign-up`}>{t.navigation.signUp}</Link>
               </Button>
             </div>
           )}
@@ -177,19 +161,19 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                     href={`/${validLocale}`}
                     className="block text-base font-medium transition-colors hover:text-primary"
                   >
-                    {t.nav.home}
+                    {t.navigation.home}
                   </Link>
                   <Link
                     href={`/${validLocale}/webinars`}
                     className="block text-base font-medium transition-colors hover:text-primary"
                   >
-                    {t.nav.webinars}
+                    {t.navigation.webinars}
                   </Link>
                   <div className="pt-3 border-t">
-                    <p className="font-medium mb-2">{t.nav.categories}</p>
+                    <p className="font-medium mb-2">{t.categories.title}</p>
                     <Accordion type="single" collapsible className="w-full">
                       {loading ? (
-                        <p className="text-sm text-muted-foreground py-2">Loading categories...</p>
+                        <p className="text-sm text-muted-foreground py-2">{t.common.loading}</p>
                       ) : categories.length > 0 ? (
                         categories.map((category) => (
                           <AccordionItem key={category.id} value={`category-${category.id}`}>
@@ -207,20 +191,20 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                                     </Link>
                                   ))
                                 ) : (
-                                  <p className="text-sm text-muted-foreground">No subcategories available</p>
+                                  <p className="text-sm text-muted-foreground">{t.categories.noCategories}</p>
                                 )}
                                 <Link
                                   href={`/${validLocale}/webinars?category=${category.id}`}
                                   className="flex items-center gap-1 text-sm font-medium text-primary hover:underline pt-2"
                                 >
-                                  {t.common.viewAll} <ChevronRight className="h-4 w-4" />
+                                  {t.categories.explore} <ChevronRight className="h-4 w-4" />
                                 </Link>
                               </div>
                             </AccordionContent>
                           </AccordionItem>
                         ))
                       ) : (
-                        <p className="text-sm text-muted-foreground py-2">No categories available</p>
+                        <p className="text-sm text-muted-foreground py-2">{t.categories.noCategories}</p>
                       )}
                     </Accordion>
                   </div>
@@ -240,19 +224,19 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                         href={`/${validLocale}/profile`}
                         className="block text-base font-medium transition-colors hover:text-primary"
                       >
-                        {t.nav.profile}
+                        {t.navigation.profile}
                       </Link>
                       <Link
                         href={`/${validLocale}/profile/webinars`}
                         className="block text-base font-medium transition-colors hover:text-primary"
                       >
-                        {t.profile.myWebinars}
+                        {t.navigation.myWebinars}
                       </Link>
                       <button
                         onClick={signOut}
                         className="block w-full text-left text-base font-medium transition-colors hover:text-primary"
                       >
-                        {t.nav.signOut}
+                        {t.auth.signOut}
                       </button>
                     </>
                   ) : (
@@ -261,27 +245,14 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                         href={`/${validLocale}/sign-in`}
                         className="block text-base font-medium transition-colors hover:text-primary"
                       >
-                        {t.nav.signIn}
+                        {t.navigation.signIn}
                       </Link>
                       <Link href={`/${validLocale}/sign-up`} className="w-full">
-                        <Button className="w-full rounded-full">{t.nav.signUp}</Button>
+                        <Button className="w-full rounded-full">{t.navigation.signUp}</Button>
                       </Link>
                     </>
                   )}
                 </div>
-
-                <form onSubmit={handleSearch} className="relative">
-                  <Input
-                    type="search"
-                    placeholder={t.common.search}
-                    className="pr-8 rounded-full"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  <Button type="submit" size="icon" variant="ghost" className="absolute right-0 top-0">
-                    <Search className="h-4 w-4" />
-                  </Button>
-                </form>
 
                 <div className="border-t pt-4">
                   <p className="font-medium mb-2">{t.common.language}</p>

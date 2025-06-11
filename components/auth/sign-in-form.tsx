@@ -9,7 +9,6 @@ import { getTranslations } from "@/lib/translations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/components/providers/auth-provider"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Logo } from "@/components/ui/logo"
@@ -62,7 +61,7 @@ export function SignInForm({ locale }: { locale: Locale }) {
       <form onSubmit={handleSubmit}>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="email">{t.auth.email}</Label>
+            <Label htmlFor="email">{t.auth.signIn.email}</Label>
             <Input
               id="email"
               type="email"
@@ -76,9 +75,9 @@ export function SignInForm({ locale }: { locale: Locale }) {
 
           <div className="grid gap-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">{t.auth.password}</Label>
+              <Label htmlFor="password">{t.auth.signIn.password}</Label>
               <Link href={`/${locale}/forgot-password`} className="text-sm text-muted-foreground hover:text-primary">
-                {t.auth.forgotPassword}
+                {t.auth.signIn.forgotPassword}
               </Link>
             </div>
             <div className="relative">
@@ -109,15 +108,15 @@ export function SignInForm({ locale }: { locale: Locale }) {
           )}
 
           <Button type="submit" disabled={isLoading} className="bg-accent hover:bg-accent/90">
-            {isLoading ? t.common.loading : t.auth.signIn}
+            {isLoading ? t.common.loading : t.auth.signIn.button}
           </Button>
         </div>
       </form>
 
       <div className="text-center text-sm">
-        {t.auth.noAccount}{" "}
+        {t.auth.signIn.noAccount}{" "}
         <Link href={`/${locale}/sign-up`} className="font-medium text-accent hover:underline">
-          {t.auth.signUp}
+          {t.auth.signIn.signUp}
         </Link>
       </div>
     </div>

@@ -1,24 +1,18 @@
-import type { Locale } from "@/types/locale"
 import { HeroSection } from "@/components/sections/hero-section"
-import { UpcomingWebinars } from "@/components/sections/upcoming-webinars"
-import { RecentReplays } from "@/components/sections/recent-replays"
 import { CategoriesSection } from "@/components/sections/categories-section"
+import { UpcomingWebinars } from "@/components/sections/upcoming-webinars"
 import { Newsletter } from "@/components/sections/newsletter"
+import type { Locale } from "@/types/locale"
 
-export default async function HomePage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>
-}) {
-  const { locale } = await params; 
+export default async function Home({ params }: { params: { locale: Locale } }) {
+  const { locale } = await params
 
   return (
-    <div className="space-y-16 pb-16">
+    <main>
       <HeroSection locale={locale} />
-      <UpcomingWebinars locale={locale} />
+      <UpcomingWebinars locale={locale} showOnlyLatest={true} />
       <CategoriesSection locale={locale} />
-      <RecentReplays locale={locale} />
       <Newsletter locale={locale} />
-    </div>
+    </main>
   )
 }

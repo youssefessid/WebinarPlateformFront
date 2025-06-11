@@ -121,14 +121,16 @@ export function ChangePasswordForm({ locale }: { locale: Locale | undefined }) {
           <Shield className="h-5 w-5" />
           {t.profile.changePassword}
         </CardTitle>
-        <CardDescription>Update your password to keep your account secure</CardDescription>
+        <CardDescription>
+          {t.profile.changePasswordDescription || "Update your password to keep your account secure"}
+        </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="currentPassword" className="flex items-center gap-2">
               <Unlock className="h-4 w-4 text-accent/70" />
-              Current Password
+              {t.auth.currentPassword || "Current Password"}
             </Label>
             <div className="relative">
               <Input
@@ -154,7 +156,7 @@ export function ChangePasswordForm({ locale }: { locale: Locale | undefined }) {
           <div className="space-y-2">
             <Label htmlFor="newPassword" className="flex items-center gap-2">
               <Lock className="h-4 w-4 text-accent/70" />
-              New Password
+              {t.auth.newPassword || "New Password"}
             </Label>
             <div className="relative">
               <Input
@@ -182,7 +184,9 @@ export function ChangePasswordForm({ locale }: { locale: Locale | undefined }) {
                 className="mt-2 space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Password strength</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t.auth.passwordStrength || "Password strength"}
+                  </span>
                   <span
                     className={`text-xs font-medium capitalize ${
                       passwordStrength === "weak"
@@ -203,7 +207,7 @@ export function ChangePasswordForm({ locale }: { locale: Locale | undefined }) {
           <div className="space-y-2">
             <Label htmlFor="confirmPassword" className="flex items-center gap-2">
               <Lock className="h-4 w-4 text-accent/70" />
-              Confirm New Password
+              {t.auth.confirmNewPassword || "Confirm New Password"}
             </Label>
             <div className="relative">
               <Input
@@ -241,7 +245,7 @@ export function ChangePasswordForm({ locale }: { locale: Locale | undefined }) {
               </Alert>
             </motion.div>
           )}
-
+//
           {error && (
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
               <Alert variant="destructive">
@@ -260,7 +264,7 @@ export function ChangePasswordForm({ locale }: { locale: Locale | undefined }) {
 
           <div className="flex justify-end">
             <Button type="submit" className="bg-accent hover:bg-accent/90 px-8" disabled={isLoading}>
-              {isLoading ? "Changing Password..." : "Change Password"}
+              {isLoading ? t.common.loading || "Changing Password..." : t.profile.changePassword}
             </Button>
           </div>
         </form>

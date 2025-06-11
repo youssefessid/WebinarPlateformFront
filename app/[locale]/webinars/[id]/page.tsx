@@ -3,16 +3,23 @@ import { WebinarDetails } from "@/components/webinars/webinar-details"
 import { WebinarRegistration } from "@/components/webinars/webinar-registration"
 import { RelatedWebinars } from "@/components/webinars/related-webinars"
 import { getTranslations } from "@/lib/translations"
-import { getWebinarById } from "@/lib/webinars"
+import { getWebinarById } from "@/services/webinar-service"
 
 export default async function WebinarPage({
   params,
 }: {
   params: Promise<{ locale: Locale; id: string }>
 }) {
-  const { locale, id } = await params; 
+  const { locale, id } = await params
   const t = getTranslations(locale)
-  const webinar = await getWebinarById(id) 
+
+  let webinar
+  try {
+    webinar = await getWebinarById(id)
+  } catch (error) {
+    console.error(`Error fetching webinar with ID ${id}:`, error)
+    webinar = null
+  }
 
   if (!webinar) {
     return (
@@ -33,7 +40,7 @@ export default async function WebinarPage({
         </div>
       </div>
       <div className="mt-16">
-        <RelatedWebinars locale={locale} category={webinar.category} currentId={webinar.id} />
+        <RelatedWebinars locale={locale} category={webinar.categoryName} currentId={webinar.id.toString()} />
       </div>
     </div>
   )

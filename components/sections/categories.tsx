@@ -44,7 +44,7 @@ export function Categories({ locale }: { locale: Locale }) {
       description: "Data science, analytics, and visualization",
     },
   ]
-
+//
   return (
     <section className="container px-4 py-8 md:py-12">
       <div className="text-center">

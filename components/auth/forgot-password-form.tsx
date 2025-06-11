@@ -50,7 +50,7 @@ export function ForgotPasswordForm({ locale }: { locale: Locale }) {
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">{t.auth.email}</Label>
+              <Label htmlFor="email">{t.auth.forgotPassword.email}</Label>
               <Input
                 id="email"
                 type="email"
@@ -70,22 +70,19 @@ export function ForgotPasswordForm({ locale }: { locale: Locale }) {
             )}
 
             <Button type="submit" disabled={isLoading} className="bg-accent hover:bg-accent/90">
-              {isLoading ? "Sending..." : "Send Reset Link"}
+              {isLoading ? t.common.loading : t.auth.forgotPassword.button}
             </Button>
           </div>
         </form>
       ) : (
         <Alert className="bg-green-50 border-green-200">
-          <AlertDescription className="text-green-800">
-            If an account exists with this email, you will receive a password reset link shortly. Please check your
-            email and click on the link to reset your password.
-          </AlertDescription>
+          <AlertDescription className="text-green-800">{t.auth.forgotPassword.success}</AlertDescription>
         </Alert>
       )}
 
       <div className="text-center text-sm">
         <Link href={`/${locale}/sign-in`} className="font-medium text-accent hover:underline">
-          Back to Sign In
+          {t.auth.forgotPassword.backToSignIn}
         </Link>
       </div>
     </div>

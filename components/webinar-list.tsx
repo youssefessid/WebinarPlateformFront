@@ -6,45 +6,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, Users } from "lucide-react"
-
-const webinars = [
-  {
-    id: 1,
-    title: "Modern Web Development with Next.js",
-    description: "Learn the latest features and best practices in Next.js 14",
-    date: "2024-03-15T10:00:00",
-    category: "Development",
-    speaker: "John Doe",
-    thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=2070&auto=format&fit=crop",
-    registeredUsers: 234,
-  },
-  {
-    id: 2,
-    title: "Digital Marketing in 2024",
-    description: "Master the latest digital marketing techniques and strategies",
-    date: "2024-03-20T14:00:00",
-    category: "Marketing",
-    speaker: "Jane Smith",
-    thumbnail: "https://images.unsplash.com/photo-1557838923-2985c318be48?q=80&w=2069&auto=format&fit=crop",
-    registeredUsers: 189,
-  },
-  {
-    id: 3,
-    title: "UI/UX Design Fundamentals",
-    description: "Create beautiful and functional user interfaces",
-    date: "2024-03-22T15:00:00",
-    category: "Design",
-    speaker: "Mike Johnson",
-    thumbnail: "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=2000&auto=format&fit=crop",
-    registeredUsers: 156,
-  },
-]
+import type { Webinar } from "@/types/webinar"
 
 interface WebinarListProps {
-  selectedCategory: string | null
+  webinars: Webinar[]
+  selectedCategory?: string | null
 }
 
-export function WebinarList({ selectedCategory }: WebinarListProps) {
+export function WebinarList({ webinars, selectedCategory }: WebinarListProps) {
   const filteredWebinars = selectedCategory
     ? webinars.filter((webinar) => webinar.category === selectedCategory)
     : webinars
@@ -61,13 +30,22 @@ export function WebinarList({ selectedCategory }: WebinarListProps) {
     return date.toLocaleDateString("en-US", options)
   }
 
+  if (filteredWebinars.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <h3 className="text-lg font-medium">No webinars found</h3>
+        <p className="text-muted-foreground mt-2">Try adjusting your filters or check back later.</p>
+      </div>
+    )
+  }
+
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {filteredWebinars.map((webinar) => (
         <Card key={webinar.id} className="overflow-hidden group bg-card flex flex-col">
           <div className="aspect-video relative">
             <Image
-              src={webinar.thumbnail || "/placeholder.svg"}
+              src={webinar.thumbnail || "/placeholder.svg?height=400&width=600"}
               alt={webinar.title}
               fill
               className="object-cover transition-transform group-hover:scale-105"
@@ -90,10 +68,10 @@ export function WebinarList({ selectedCategory }: WebinarListProps) {
           </CardHeader>
           <CardContent className="flex-1">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">Presented by {webinar.speaker}</p>
+              <p className="text-sm text-muted-foreground">Presented by {webinar.speaker.name}</p>
               <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 <Users className="h-4 w-4" />
-                {webinar.registeredUsers}
+                {webinar.attendees}
               </div>
             </div>
           </CardContent>
@@ -107,4 +85,3 @@ export function WebinarList({ selectedCategory }: WebinarListProps) {
     </div>
   )
 }
-

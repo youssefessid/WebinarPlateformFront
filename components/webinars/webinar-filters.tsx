@@ -1,59 +1,98 @@
 "use client"
 
-import type React from "react"
 import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import type { Locale } from "@/types/locale"
-import type { Category } from "@/types/category"
-import { getTranslations } from "@/lib/translations"
-import { fetchAllCategories } from "@/services/category-service"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
-import { Search, Loader2 } from "lucide-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
+import { fetchAllCategories } from "@/services/category-service"
+import type { Category } from "@/types/category"
+import type { Locale } from "@/types/locale"
+import { getTranslations } from "@/lib/translations"
 
-export function WebinarFilters({ locale }: { locale: Locale }) {
-  const t = getTranslations(locale)
+interface WebinarFiltersProps {
+  locale?: Locale
+}
+
+export function WebinarFilters({ locale = "en" }: WebinarFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const t = getTranslations(locale)
 
-  const [search, setSearch] = useState(searchParams.get("search") || "")
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(searchParams.get("category")?.split(",") || [])
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(searchParams.get("status")?.split(",") || [])
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(searchParams.get("language")?.split(",") || [])
   const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [categoryError, setCategoryError] = useState<string | null>(null)
+
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([])
+
+  
+  const statusOptions = [
+    { value: "past", label: t.webinars.past },
+    { value: "today", label: t.webinars.today },
+    { value: "upcoming", label: t.webinars.upcoming },
+  ]
 
   useEffect(() => {
     const loadCategories = async () => {
-      setLoading(true)
-      setError(null)
+      setLoadingCategories(true)
+      setCategoryError(null)
       try {
         const data = await fetchAllCategories()
         setCategories(data)
-      } catch (err) {
-        console.error("Error loading categories:", err)
-        setError("Failed to load categories. Please try again later.")
+      } catch (error) {
+        console.error("Error loading categories:", error)
+        setCategoryError(t.common.error)
       } finally {
-        setLoading(false)
+        setLoadingCategories(false)
       }
     }
 
     loadCategories()
-  }, [])
+  }, [t.common.error])
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    applyFilters()
+  useEffect(() => {
+    const categoryParam = searchParams.get("category")
+    const statusParam = searchParams.get("status")
+
+    if (categoryParam) {
+      setSelectedCategories(categoryParam.split(","))
+    }
+
+    if (statusParam) {
+      setSelectedStatuses(statusParam.split(","))
+    }
+  }, [searchParams])
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString())
+
+    if (selectedCategories.length > 0) {
+      params.set("category", selectedCategories.join(","))
+    } else {
+      params.delete("category")
+    }
+
+    if (selectedStatuses.length > 0) {
+      params.set("status", selectedStatuses.join(","))
+    } else {
+      params.delete("status")
+    }
+
+    router.push(`?${params.toString()}`)
+  }, [selectedCategories, selectedStatuses, router, searchParams])
+
+  const clearFilters = () => {
+    setSelectedCategories([])
+    setSelectedStatuses([])
   }
 
   const toggleCategory = (categoryId: string) => {
     setSelectedCategories((prev) =>
-      prev.includes(categoryId) ? prev.filter((c) => c !== categoryId) : [...prev, categoryId],
+      prev.includes(categoryId) ? prev.filter((id) => id !== categoryId) : [...prev, categoryId],
     )
   }
 
@@ -61,170 +100,119 @@ export function WebinarFilters({ locale }: { locale: Locale }) {
     setSelectedStatuses((prev) => (prev.includes(status) ? prev.filter((s) => s !== status) : [...prev, status]))
   }
 
-  const toggleLanguage = (language: string) => {
-    setSelectedLanguages((prev) => (prev.includes(language) ? prev.filter((l) => l !== language) : [...prev, language]))
-  }
-
-  const applyFilters = () => {
-    const params = new URLSearchParams()
-
-    if (search) {
-      params.set("search", search)
-    }
-
-    if (selectedCategories.length > 0) {
-      params.set("category", selectedCategories.join(","))
-    }
-
-    if (selectedStatuses.length > 0) {
-      params.set("status", selectedStatuses.join(","))
-    }
-
-    if (selectedLanguages.length > 0) {
-      params.set("language", selectedLanguages.join(","))
-    }
-
-    router.push(`/${locale}/webinars?${params.toString()}`)
-  }
-
-  const clearFilters = () => {
-    setSearch("")
-    setSelectedCategories([])
-    setSelectedStatuses([])
-    setSelectedLanguages([])
-    router.push(`/${locale}/webinars`)
-  }
+  const activeFilterCount = selectedCategories.length + selectedStatuses.length
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle>{t.webinars.search}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSearch} className="relative">
-            <Input
-              type="search"
-              placeholder={t.webinars.search}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pr-8"
-            />
-            <Button type="submit" size="icon" variant="ghost" className="absolute right-0 top-0">
-              <Search className="h-4 w-4" />
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+    <div className="w-full space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold">{t.common.filters}</h3>
+        {activeFilterCount > 0 && (
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 px-2 text-xs">
+            {t.common.clearAll}
+          </Button>
+        )}
+      </div>
+
+      {activeFilterCount > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-medium text-gray-700">{t.common.activeFilters}</h4>
+          <div className="flex flex-wrap gap-2">
+            {selectedCategories.map((categoryId) => {
+              const category = categories.find((c) => c.id.toString() === categoryId)
+              return category ? (
+                <div
+                  key={`selected-${categoryId}`}
+                  className="flex items-center gap-1 bg-teal-100 text-teal-800 px-2 py-1 rounded-full text-xs"
+                >
+                  <span>{category.name}</span>
+                  <button onClick={() => toggleCategory(categoryId)} className="text-teal-600 hover:text-teal-800">
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : null
+            })}
+
+            {selectedStatuses.map((status) => {
+              const statusOption = statusOptions.find((s) => s.value === status)
+              return statusOption ? (
+                <div
+                  key={`selected-${status}`}
+                  className="flex items-center gap-1 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs"
+                >
+                  <span>{statusOption.label}</span>
+                  <button onClick={() => toggleStatus(status)} className="text-blue-600 hover:text-blue-800">
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : null
+            })}
+          </div>
+        </div>
+      )}
+
+      <Separator />
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle>{t.webinars.filterByCategory}</CardTitle>
+        <CardHeader className="py-4 px-4">
+          <CardTitle className="text-sm font-medium">{t.navigation.categories}</CardTitle>
         </CardHeader>
-        <CardContent>
-          {error && (
-            <Alert variant="destructive" className="mb-4">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          <div className="space-y-2">
-            {loading ? (
-              <div className="flex items-center justify-center py-4">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : categories.length > 0 ? (
-              categories.map((category) => (
-                <div key={category.id} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`category-${category.id}`}
-                    checked={selectedCategories.includes(category.id.toString())}
-                    onCheckedChange={() => toggleCategory(category.id.toString())}
-                  />
-                  <Label htmlFor={`category-${category.id}`}>{category.name}</Label>
+        <CardContent className="space-y-3 py-2 px-4">
+          {loadingCategories ? (
+            Array(5)
+              .fill(0)
+              .map((_, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4 rounded" />
+                  <Skeleton className="h-4 w-full rounded" />
                 </div>
               ))
-            ) : (
-              <div className="text-sm text-muted-foreground py-2">No categories available</div>
-            )}
-          </div>
+          ) : categoryError ? (
+            <p className="text-sm text-red-500">{categoryError}</p>
+          ) : categories.length === 0 ? (
+            <p className="text-sm text-gray-500">{t.categories.noCategories}</p>
+          ) : (
+            categories.map((category) => (
+              <div key={category.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`category-${category.id}`}
+                  checked={selectedCategories.includes(category.id.toString())}
+                  onCheckedChange={() => toggleCategory(category.id.toString())}
+                />
+                <label
+                  htmlFor={`category-${category.id}`}
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                >
+                  {category.name}
+                </label>
+              </div>
+            ))
+          )}
         </CardContent>
       </Card>
 
+      {/* Date-based Status Filter */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle>{t.webinars.filterByStatus}</CardTitle>
+        <CardHeader className="py-4 px-4">
+          <CardTitle className="text-sm font-medium">{t.common.date}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <div className="flex items-center space-x-2">
+        <CardContent className="space-y-3 py-2 px-4">
+          {statusOptions.map((status) => (
+            <div key={status.value} className="flex items-center space-x-2">
               <Checkbox
-                id="status-upcoming"
-                checked={selectedStatuses.includes("upcoming")}
-                onCheckedChange={() => toggleStatus("upcoming")}
+                id={`status-${status.value}`}
+                checked={selectedStatuses.includes(status.value)}
+                onCheckedChange={() => toggleStatus(status.value)}
               />
-              <Label htmlFor="status-upcoming">{t.webinars.upcoming}</Label>
+              <label
+                htmlFor={`status-${status.value}`}
+                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+              >
+                {status.label}
+              </label>
             </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="status-live"
-                checked={selectedStatuses.includes("live")}
-                onCheckedChange={() => toggleStatus("live")}
-              />
-              <Label htmlFor="status-live">{t.webinars.live}</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="status-replay"
-                checked={selectedStatuses.includes("replay")}
-                onCheckedChange={() => toggleStatus("replay")}
-              />
-              <Label htmlFor="status-replay">{t.webinars.replays}</Label>
-            </div>
-          </div>
+          ))}
         </CardContent>
       </Card>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle>{t.webinars.filterByLanguage}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="language-en"
-                checked={selectedLanguages.includes("en")}
-                onCheckedChange={() => toggleLanguage("en")}
-              />
-              <Label htmlFor="language-en">English</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="language-fr"
-                checked={selectedLanguages.includes("fr")}
-                onCheckedChange={() => toggleLanguage("fr")}
-              />
-              <Label htmlFor="language-fr">Français</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="language-both"
-                checked={selectedLanguages.includes("both")}
-                onCheckedChange={() => toggleLanguage("both")}
-              />
-              <Label htmlFor="language-both">Both / Les deux</Label>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col gap-2">
-        <Button onClick={applyFilters}>{t.common.submit}</Button>
-        <Button variant="outline" onClick={clearFilters}>
-          {t.common.cancel}
-        </Button>
-      </div>
     </div>
   )
 }

@@ -23,7 +23,6 @@ export function WebinarGrid({ locale }: { locale: Locale }) {
   const allWebinars = getAllWebinars()
 
   const filteredWebinars = allWebinars.filter((webinar) => {
-    // Filter by search
     if (
       search &&
       !webinar.title.toLowerCase().includes(search.toLowerCase()) &&
@@ -32,17 +31,14 @@ export function WebinarGrid({ locale }: { locale: Locale }) {
       return false
     }
 
-    // Filter by category
     if (categories.length > 0 && !categories.includes(webinar.category)) {
       return false
     }
 
-    // Filter by status
     if (statuses.length > 0 && !statuses.includes(webinar.status)) {
       return false
     }
 
-    // Filter by language
     if (
       languages.length > 0 &&
       !languages.includes(webinar.language) &&

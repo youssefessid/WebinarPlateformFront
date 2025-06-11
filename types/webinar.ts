@@ -1,22 +1,48 @@
-export type WebinarCategory = "development" | "marketing" | "design" | "business" | "productivity" | "data"
-
-export type WebinarStatus = "upcoming" | "live" | "replay"
+export type WebinarStatus = "PROCESSING" | "VALIDATED"
 
 export interface Webinar {
-  id: string
+  imageUrl: string | undefined
+  startDate: string | undefined
+  id: string | number
   title: string
   description: string
-  speaker: {
-    name: string
-    title: string
-    company: string
-    avatar: string
-  }
-  date: string
-  duration: number 
-  category: WebinarCategory
-  status: WebinarStatus
-  thumbnail: string
-  attendees: number
-  language: "en" | "fr" | "both"
+
+
+  scheduledDateTime?: string
+  durationMinutes?: number
+  registrationLink?: string
+  categoryId?: number
+  categoryName?: string
+  subcategoryNames?: string[]
+  thumbnailImageUrl?: string
+  replayAvailable?: boolean
+  tagNames?: string[]
+  clientId?: number
+  clientName?: string
+  formIds?: number[]
+  speakerId?: number
+  speakerName?: string
+  moderatorId?: number
+  moderatorName?: string
+  webinarStatus?: WebinarStatus
+
+
+  date?: string
+  time?: string
+  duration?: number
+  category?: string
+  subcategory?: string
+  thumbnail?: string
+  status?: "upcoming" | "live" | "replay"
+  tags?: string[]
+  attendees?: number
+  language?: string
+
+  registrations?: any[]
+}
+
+export interface WebinarFilters {
+  category?: string
+  status?: string
+  language?: string
 }

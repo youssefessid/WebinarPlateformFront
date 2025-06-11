@@ -191,7 +191,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                     className="h-9 border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
                   >
                     <Check className="h-4 w-4 mr-1" />
-                    Save
+                    {t.common.save}
                   </Button>
                   <Button
                     type="button"
@@ -202,7 +202,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                     className="h-9"
                   >
                     <X className="h-4 w-4 mr-1" />
-                    Cancel
+                    {t.common.cancel}
                   </Button>
                 </div>
               </motion.div>
@@ -215,7 +215,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                 className="flex items-center"
               >
                 <div className="flex-1 rounded-md border border-transparent bg-muted/40 px-4 py-2.5 text-sm">
-                  {value || <span className="text-muted-foreground italic">Not specified</span>}
+                  {value || <span className="text-muted-foreground italic">{t.common.notSpecified}</span>}
                 </div>
                 <Button
                   type="button"
@@ -225,7 +225,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                   className="h-9 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2 top-1/2 -translate-y-1/2 text-accent hover:text-accent hover:bg-accent/10"
                 >
                   <Pencil className="h-3.5 w-3.5 mr-1" />
-                  Edit
+                  {t.common.edit}
                 </Button>
               </motion.div>
             )}
@@ -246,7 +246,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
   if (!user) {
     return (
       <div className="text-center py-12">
-        <h3 className="text-lg font-medium">Please sign in to view your profile</h3>
+        <h3 className="text-lg font-medium">{t.profile.signInRequired || "Please sign in to view your profile"}</h3>
       </div>
     )
   }
@@ -282,7 +282,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
           <div className="hidden md:block">
             <div className="text-center">
               <div className="text-2xl font-bold text-accent">{completionPercentage}%</div>
-              <div className="text-sm text-muted-foreground">Profile Completion</div>
+              <div className="text-sm text-muted-foreground">{t.profile.completion}</div>
             </div>
             <div className="mt-2 w-full bg-muted rounded-full h-2.5">
               <div className="bg-accent h-2.5 rounded-full" style={{ width: `${completionPercentage}%` }}></div>
@@ -313,7 +313,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
 
             {isLoading && (
               <Alert className="bg-blue-50 border-blue-200">
-                <AlertDescription className="text-blue-800">Updating profile...</AlertDescription>
+                <AlertDescription className="text-blue-800">{t.profile.updating}</AlertDescription>
               </Alert>
             )}
           </motion.div>
@@ -341,7 +341,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
             className={`flex items-center gap-2 py-3 ${activeTab === "security" ? "data-[state=active]:bg-accent data-[state=active]:text-white" : ""}`}
           >
             <Shield className="h-4 w-4" />
-            <span>{t.profile.security || "Security"}</span>
+            <span>{t.profile.security}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -352,28 +352,33 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                 <User className="h-5 w-5" />
                 {t.profile.personalInfo}
               </CardTitle>
-              <CardDescription>Update your personal information to help us personalize your experience</CardDescription>
+              <CardDescription>{t.profile.personalInfoDescription}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
               <div className="grid gap-6 md:grid-cols-2">
                 {renderEditableField(
-                  t.auth.firstName,
+                  t.profile.form.firstName,
                   "firstName",
                   formData.firstName,
                   <User className="h-4 w-4 text-accent/70" />,
                 )}
                 {renderEditableField(
-                  t.auth.lastName,
+                  t.profile.form.lastName,
                   "lastName",
                   formData.lastName,
                   <User className="h-4 w-4 text-accent/70" />,
                 )}
               </div>
-              {renderEditableField(t.auth.email, "email", formData.email, <Mail className="h-4 w-4 text-accent/70" />)}
+              {renderEditableField(
+                t.profile.form.email,
+                "email",
+                formData.email,
+                <Mail className="h-4 w-4 text-accent/70" />,
+              )}
               <div className="space-y-2 group">
                 <Label htmlFor="phoneNumber" className="text-sm font-medium flex items-center gap-2">
                   <Phone className="h-4 w-4 text-accent/70" />
-                  {t.auth.phone}
+                  {t.profile.form.phone}
                 </Label>
                 <div className="relative">
                   <AnimatePresence mode="wait" initial={false}>
@@ -393,12 +398,12 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                               disabled={isLoadingPhonePrefixes || isLoading}
                             >
                               <SelectTrigger className="border-accent/30 focus-visible:ring-accent">
-                                <SelectValue placeholder="Prefix" />
+                                <SelectValue placeholder={t.auth.prefix || "Prefix"} />
                               </SelectTrigger>
                               <SelectContent className="max-h-[200px] overflow-y-auto">
                                 {isLoadingPhonePrefixes ? (
                                   <SelectItem value="loading" disabled>
-                                    Loading...
+                                    {t.common.loading}
                                   </SelectItem>
                                 ) : (
                                   phonePrefixes.map((prefix) => (
@@ -421,7 +426,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             onChange={(e) => updateFormData("phoneNumber", e.target.value)}
                             className="flex-1 border-accent/30 focus-visible:ring-accent"
                             disabled={isLoading}
-                            placeholder="Phone number"
+                            placeholder={t.auth.phoneNumber || "Phone number"}
                             autoFocus
                           />
                         </div>
@@ -435,7 +440,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             className="h-9 border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
                           >
                             <Check className="h-4 w-4 mr-1" />
-                            Save
+                            {t.common.save}
                           </Button>
                           <Button
                             type="button"
@@ -446,7 +451,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             className="h-9"
                           >
                             <X className="h-4 w-4 mr-1" />
-                            Cancel
+                            {t.common.cancel}
                           </Button>
                         </div>
                       </motion.div>
@@ -459,7 +464,9 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                         className="flex items-center"
                       >
                         <div className="flex-1 rounded-md border border-transparent bg-muted/40 px-4 py-2.5 text-sm">
-                          {user.phoneNumber || <span className="text-muted-foreground italic">Not specified</span>}
+                          {user.phoneNumber || (
+                            <span className="text-muted-foreground italic">{t.common.notSpecified}</span>
+                          )}
                         </div>
                         <Button
                           type="button"
@@ -469,7 +476,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                           className="h-9 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2 top-1/2 -translate-y-1/2 text-accent hover:text-accent hover:bg-accent/10"
                         >
                           <Pencil className="h-3.5 w-3.5 mr-1" />
-                          Edit
+                          {t.common.edit}
                         </Button>
                       </motion.div>
                     )}
@@ -480,7 +487,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
               <div className="space-y-2 group">
                 <Label htmlFor="country" className="text-sm font-medium flex items-center gap-2">
                   <Globe className="h-4 w-4 text-accent/70" />
-                  Country
+                  {t.profile.form.country}
                 </Label>
                 <div className="relative">
                   <AnimatePresence mode="wait" initial={false}>
@@ -499,12 +506,12 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             disabled={isLoadingCountries || isLoading}
                           >
                             <SelectTrigger className="border-accent/30 focus-visible:ring-accent">
-                              <SelectValue placeholder="Select country" />
+                              <SelectValue placeholder={t.auth.selectCountry || "Select country"} />
                             </SelectTrigger>
                             <SelectContent className="max-h-[200px] overflow-y-auto">
                               {isLoadingCountries ? (
                                 <SelectItem value="loading" disabled>
-                                  Loading countries...
+                                  {t.common.loadingCountries || "Loading countries..."}
                                 </SelectItem>
                               ) : (
                                 countries.map((country) => (
@@ -526,7 +533,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             className="h-9 border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
                           >
                             <Check className="h-4 w-4 mr-1" />
-                            Save
+                            {t.common.save}
                           </Button>
                           <Button
                             type="button"
@@ -537,7 +544,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             className="h-9"
                           >
                             <X className="h-4 w-4 mr-1" />
-                            Cancel
+                            {t.common.cancel}
                           </Button>
                         </div>
                       </motion.div>
@@ -553,7 +560,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                           {user?.country ? (
                             countries.find((c) => c.value === user.country)?.label || user.country
                           ) : (
-                            <span className="text-muted-foreground italic">Not specified</span>
+                            <span className="text-muted-foreground italic">{t.common.notSpecified}</span>
                           )}
                         </div>
                         <Button
@@ -564,7 +571,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                           className="h-9 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2 top-1/2 -translate-y-1/2 text-accent hover:text-accent hover:bg-accent/10"
                         >
                           <Pencil className="h-3.5 w-3.5 mr-1" />
-                          Edit
+                          {t.common.edit}
                         </Button>
                       </motion.div>
                     )}
@@ -582,13 +589,11 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                 <Building className="h-5 w-5" />
                 {t.profile.companyInfo}
               </CardTitle>
-              <CardDescription>
-                Tell us about your professional background to help us suggest relevant webinars
-              </CardDescription>
+              <CardDescription>{t.profile.companyInfoDescription}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
               {renderEditableField(
-                t.auth.company,
+                t.profile.form.company,
                 "companyName",
                 formData.companyName,
                 <Briefcase className="h-4 w-4 text-accent/70" />,
@@ -597,7 +602,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
               <div className="space-y-2 group">
                 <Label htmlFor="industry" className="text-sm font-medium flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-accent/70" />
-                  {t.auth.industry}
+                  {t.profile.form.industry}
                 </Label>
                 <div className="relative">
                   <AnimatePresence mode="wait" initial={false}>
@@ -616,12 +621,12 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             disabled={isLoadingIndustries || isLoading}
                           >
                             <SelectTrigger className="border-accent/30 focus-visible:ring-accent">
-                              <SelectValue placeholder="Select industry" />
+                              <SelectValue placeholder={t.auth.selectIndustry || "Select industry"} />
                             </SelectTrigger>
                             <SelectContent className="max-h-[200px] overflow-y-auto">
                               {isLoadingIndustries ? (
                                 <SelectItem value="loading" disabled>
-                                  Loading industries...
+                                  {t.common.loadingIndustries || "Loading industries..."}
                                 </SelectItem>
                               ) : (
                                 industries.map((industry) => (
@@ -643,7 +648,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             className="h-9 border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
                           >
                             <Check className="h-4 w-4 mr-1" />
-                            Save
+                            {t.common.save}
                           </Button>
                           <Button
                             type="button"
@@ -654,7 +659,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                             className="h-9"
                           >
                             <X className="h-4 w-4 mr-1" />
-                            Cancel
+                            {t.common.cancel}
                           </Button>
                         </div>
                       </motion.div>
@@ -670,7 +675,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                           {user?.industry ? (
                             industries.find((i) => i.value === user.industry)?.label || user.industry
                           ) : (
-                            <span className="text-muted-foreground italic">Not specified</span>
+                            <span className="text-muted-foreground italic">{t.common.notSpecified}</span>
                           )}
                         </div>
                         <Button
@@ -681,7 +686,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                           className="h-9 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2 top-1/2 -translate-y-1/2 text-accent hover:text-accent hover:bg-accent/10"
                         >
                           <Pencil className="h-3.5 w-3.5 mr-1" />
-                          Edit
+                          {t.common.edit}
                         </Button>
                       </motion.div>
                     )}
@@ -689,7 +694,7 @@ export function ProfileForm({ locale }: { locale: Locale | undefined }) {
                 </div>
               </div>
               {renderEditableField(
-                t.auth.jobTitle,
+                t.profile.form.job,
                 "position",
                 formData.position,
                 <Briefcase className="h-4 w-4 text-accent/70" />,

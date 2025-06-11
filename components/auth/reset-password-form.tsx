@@ -116,9 +116,7 @@ export function ResetPasswordForm({ locale, token }: { locale: Locale; token: st
   if (success) {
     return (
       <Alert className="bg-green-50 border-green-200">
-        <AlertDescription className="text-green-800">
-          Your password has been reset successfully. You will be redirected to the sign in page shortly.
-        </AlertDescription>
+        <AlertDescription className="text-green-800">{t.auth.resetPassword.success}</AlertDescription>
       </Alert>
     )
   }
@@ -132,7 +130,7 @@ export function ResetPasswordForm({ locale, token }: { locale: Locale; token: st
       <form onSubmit={handleSubmit}>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="password">New Password</Label>
+            <Label htmlFor="password">{t.auth.resetPassword.password}</Label>
             <div className="relative">
               <Input
                 id="password"
@@ -155,7 +153,7 @@ export function ResetPasswordForm({ locale, token }: { locale: Locale; token: st
             {password && (
               <div className="mt-2 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Password strength</span>
+                  <span className="text-xs text-muted-foreground">{t.auth.resetPassword.strength}</span>
                   <span className="text-xs font-medium capitalize">{passwordStrength}</span>
                 </div>
                 <Progress value={strengthPercentage} className={strengthColor} />
@@ -164,7 +162,7 @@ export function ResetPasswordForm({ locale, token }: { locale: Locale; token: st
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <Label htmlFor="confirmPassword">{t.auth.resetPassword.confirmPassword}</Label>
             <div className="relative">
               <Input
                 id="confirmPassword"
@@ -207,14 +205,14 @@ export function ResetPasswordForm({ locale, token }: { locale: Locale; token: st
           )}
 
           <Button type="submit" disabled={isLoading} className="bg-accent hover:bg-accent/90">
-            {isLoading ? "Resetting Password..." : "Reset Password"}
+            {isLoading ? t.common.loading : t.auth.resetPassword.button}
           </Button>
         </div>
       </form>
 
       <div className="text-center text-sm">
         <Link href={`/${locale}/sign-in`} className="font-medium text-accent hover:underline">
-          Back to Sign In
+          {t.auth.resetPassword.backToSignIn || "Back to Sign In"}
         </Link>
       </div>
     </div>

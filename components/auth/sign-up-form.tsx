@@ -9,7 +9,6 @@ import { getTranslations } from "@/lib/translations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/components/providers/auth-provider"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -64,7 +63,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
       const validation = validatePassword(value)
       setValidationErrors(validation.errors)
       if (formData.confirmPassword && value !== formData.confirmPassword) {
-        setValidationErrors((prev) => [...prev.filter((e) => !e.includes("match")), "Passwords do not match"])
+        setValidationErrors((prev) => [...prev.filter((e) => !e.includes("match")), t.auth.signUp.passwordMatchError])
       } else if (formData.confirmPassword) {
         setValidationErrors((prev) => prev.filter((e) => !e.includes("match")))
       }
@@ -72,7 +71,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
     if (field === "confirmPassword") {
       if (value !== formData.password) {
-        setValidationErrors((prev) => [...prev.filter((e) => !e.includes("match")), "Passwords do not match"])
+        setValidationErrors((prev) => [...prev.filter((e) => !e.includes("match")), t.auth.signUp.passwordMatchError])
       } else {
         setValidationErrors((prev) => prev.filter((e) => !e.includes("match")))
       }
@@ -82,24 +81,24 @@ export function SignUpForm({ locale }: { locale: Locale }) {
   const handleNext = () => {
     if (step === 1) {
       if (!formData.email || !formData.password || !formData.confirmPassword) {
-        setError("Please fill in all required fields")
+        setError(t.auth.signUp.requiredFieldsError)
         return
       }
 
       if (formData.password !== formData.confirmPassword) {
-        setError("Passwords do not match")
+        setError(t.auth.signUp.passwordMatchError)
         return
       }
 
       const validation = validatePassword(formData.password)
       if (!validation.isValid) {
         setValidationErrors(validation.errors)
-        setError("Please fix the password issues")
+        setError(t.auth.signUp.passwordFixError)
         return
       }
     } else if (step === 2) {
       if (!formData.firstName || !formData.lastName) {
-        setError("Please fill in all required fields")
+        setError(t.auth.signUp.requiredFieldsError)
         return
       }
     }
@@ -132,7 +131,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
         companyName: formData.companyName || undefined,
         industry: formData.industry || undefined,
         position: formData.position || undefined,
-        role: "Participant" as const, 
+        role: "Participant" as const,
       }
 
       const success = await signUp(userData)
@@ -140,10 +139,10 @@ export function SignUpForm({ locale }: { locale: Locale }) {
       if (success) {
         router.push(`/${locale}`)
       } else {
-        setError("Failed to create account")
+        setError(t.auth.signUp.accountCreationError)
       }
     } catch (error) {
-      setError("An error occurred during sign up")
+      setError(t.auth.signUp.signUpError)
       console.error(error)
     } finally {
       setIsLoading(false)
@@ -169,7 +168,9 @@ export function SignUpForm({ locale }: { locale: Locale }) {
         <div className="flex justify-center mb-2">
           <Logo className="h-8 w-auto" />
         </div>
-        <CardTitle className="text-center text-accent text-lg">{`Step ${step} - ${step === 1 ? t.auth.step1 : step === 2 ? t.auth.step2 : t.auth.step3}`}</CardTitle>
+        <CardTitle className="text-center text-accent text-lg">
+          {`Step ${step} - ${step === 1 ? t.auth.signUp.title : step === 2 ? "Personal Information" : "Company Information"}`}
+        </CardTitle>
       </CardHeader>
 
       <CardContent className="pt-3 pb-4">
@@ -178,7 +179,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
             <div className="grid gap-3">
               <div className="grid gap-1">
                 <Label htmlFor="email" className="text-sm">
-                  {t.auth.email}
+                  {t.auth.signUp.email}
                 </Label>
                 <Input
                   id="email"
@@ -193,7 +194,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
               <div className="grid gap-1">
                 <Label htmlFor="password" className="text-sm">
-                  {t.auth.password}
+                  {t.auth.signUp.password}
                 </Label>
                 <div className="relative">
                   <Input
@@ -217,7 +218,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
                 {formData.password && (
                   <div className="mt-1 space-y-0.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Password strength</span>
+                      <span className="text-xs text-muted-foreground">{t.auth.resetPassword.strength}</span>
                       <span className="text-xs capitalize">{passwordStrength}</span>
                     </div>
                     <Progress value={strengthPercentage} className={`h-1 ${strengthColor}`} />
@@ -227,7 +228,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
               <div className="grid gap-1">
                 <Label htmlFor="confirmPassword" className="text-sm">
-                  {t.auth.confirmPassword}
+                  {t.auth.signUp.confirmPassword}
                 </Label>
                 <div className="relative">
                   <Input
@@ -270,7 +271,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
             <div className="grid gap-3">
               <div className="grid gap-1">
                 <Label htmlFor="firstName" className="text-sm">
-                  {t.auth.firstName}
+                  {t.auth.signUp.firstName}
                 </Label>
                 <Input
                   id="firstName"
@@ -284,7 +285,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
               <div className="grid gap-1">
                 <Label htmlFor="lastName" className="text-sm">
-                  {t.auth.lastName}
+                  {t.auth.signUp.lastName}
                 </Label>
                 <Input
                   id="lastName"
@@ -298,7 +299,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
               <div className="grid gap-1">
                 <Label htmlFor="phoneNumber" className="text-sm">
-                  {t.auth.phone}
+                  {t.common.phone}
                 </Label>
                 <div className="flex gap-2">
                   <div className="w-[120px]">
@@ -308,7 +309,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
                       disabled={isLoadingPhonePrefixes}
                     >
                       <SelectTrigger className="h-8 text-sm">
-                        <SelectValue placeholder="Prefix" />
+                        <SelectValue placeholder={t.common.prefix} />
                       </SelectTrigger>
                       <SelectContent className="max-h-[200px] overflow-y-auto">
                         {isLoadingPhonePrefixes ? (
@@ -336,14 +337,14 @@ export function SignUpForm({ locale }: { locale: Locale }) {
                     value={formData.phoneNumber}
                     onChange={(e) => updateFormData("phoneNumber", e.target.value)}
                     className="flex-1 h-8 text-sm"
-                    placeholder="Phone number"
+                    placeholder={t.common.phoneNumber}
                   />
                 </div>
               </div>
 
               <div className="grid gap-1">
                 <Label htmlFor="country" className="text-sm">
-                  Country
+                  {t.common.country}
                 </Label>
                 <Select
                   value={formData.country}
@@ -351,7 +352,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
                   disabled={isLoadingCountries}
                 >
                   <SelectTrigger className="h-8 text-sm">
-                    <SelectValue placeholder="Select country" />
+                    <SelectValue placeholder={t.common.selectCountry} />
                   </SelectTrigger>
                   <SelectContent className="max-h-[200px]">
                     {isLoadingCountries ? (
@@ -375,7 +376,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
             <div className="grid gap-3">
               <div className="grid gap-1">
                 <Label htmlFor="companyName" className="text-sm">
-                  {t.auth.company}
+                  {t.common.company}
                 </Label>
                 <Input
                   id="companyName"
@@ -388,7 +389,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
               <div className="grid gap-1">
                 <Label htmlFor="industry" className="text-sm">
-                  {t.auth.industry}
+                  {t.common.industry}
                 </Label>
                 <Select
                   value={formData.industry}
@@ -396,7 +397,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
                   disabled={isLoadingIndustries}
                 >
                   <SelectTrigger className="h-8 text-sm">
-                    <SelectValue placeholder="Select industry" />
+                    <SelectValue placeholder={t.common.selectIndustry} />
                   </SelectTrigger>
                   <SelectContent className="max-h-[200px]">
                     {isLoadingIndustries ? (
@@ -416,7 +417,7 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
               <div className="grid gap-1">
                 <Label htmlFor="position" className="text-sm">
-                  {t.auth.jobTitle}
+                  {t.auth.signUp.jobTitle}
                 </Label>
                 <Input
                   id="position"
@@ -458,16 +459,15 @@ export function SignUpForm({ locale }: { locale: Locale }) {
               disabled={isLoading}
               className="h-8 text-sm px-3 bg-accent hover:bg-accent/90"
             >
-              {isLoading ? t.common.loading : t.auth.createAccount}
+              {isLoading ? t.common.loading : t.auth.signUp.button}
             </Button>
           )}
         </div>
 
-
         <div className="text-center text-xs">
-          {t.auth.hasAccount}{" "}
+          {t.auth.signUp.alreadyHaveAccount}{" "}
           <Link href={`/${locale}/sign-in`} className="font-medium text-accent hover:underline">
-            {t.auth.signIn}
+            {t.auth.signUp.signIn}
           </Link>
         </div>
       </CardFooter>

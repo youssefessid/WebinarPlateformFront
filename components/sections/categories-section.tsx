@@ -45,12 +45,12 @@ export function CategoriesSection({ locale }: { locale: Locale }) {
         } else {
           console.error("Received non-array data for categories:", data)
           setCategories([])
-          setError("Failed to load categories. Received invalid data format.")
+          setError(t.common.error || "Failed to load categories. Received invalid data format.")
         }
       } catch (error) {
         console.error("Error loading categories:", error)
         setCategories([])
-        setError("Failed to load categories. Please try again later.")
+        setError(t.common.error || "Failed to load categories. Please try again later.")
       } finally {
         setLoading(false)
       }
@@ -127,7 +127,7 @@ export function CategoriesSection({ locale }: { locale: Locale }) {
     return (
       <section className="container px-4 py-8 md:py-12">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.nav.categories}</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.navigation.categories}</h2>
           <p className="mt-2 text-red-600">{error}</p>
         </div>
       </section>
@@ -143,8 +143,10 @@ export function CategoriesSection({ locale }: { locale: Locale }) {
         viewport={{ once: true }}
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.nav.categories}</h2>
-        <p className="mt-2 text-gray-600">Explore webinars across different professional domains</p>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.navigation.categories}</h2>
+        <p className="mt-2 text-gray-600">
+          {t.categories.description || "Explore webinars across different professional domains"}
+        </p>
       </motion.div>
 
       {categories.length > 0 ? (
@@ -215,7 +217,7 @@ export function CategoriesSection({ locale }: { locale: Locale }) {
         </motion.div>
       ) : (
         <div className="text-center py-8">
-          <p className="text-gray-500">No categories available at the moment.</p>
+          <p className="text-gray-500">{t.categories.noCategories || "No categories available at the moment."}</p>
         </div>
       )}
     </section>

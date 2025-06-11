@@ -52,4 +52,3 @@ export function CategoryExplorer({ onCategorySelect }: CategoryExplorerProps) {
     </div>
   )
 }
-

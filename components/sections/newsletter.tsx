@@ -28,9 +28,12 @@ export function Newsletter({ locale }: { locale: Locale }) {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Join Our Community of Professionals</h2>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              {t.newsletter.communityTitle || "Join Our Community of Professionals"}
+            </h2>
             <p className="text-lg opacity-90">
-              Subscribe to our newsletter to get updates on upcoming webinars, exclusive content, and special offers.
+              {t.newsletter.communityDescription ||
+                "Subscribe to our newsletter to get updates on upcoming webinars, exclusive content, and special offers."}
             </p>
 
             <motion.ul
@@ -57,7 +60,7 @@ export function Newsletter({ locale }: { locale: Locale }) {
                 }}
               >
                 <Check className="h-5 w-5 text-secondary" />
-                <span>Weekly webinar recommendations</span>
+                <span>{t.newsletter.weeklyRecommendations || "Weekly webinar recommendations"}</span>
               </motion.li>
               <motion.li
                 className="flex items-center gap-2"
@@ -67,7 +70,7 @@ export function Newsletter({ locale }: { locale: Locale }) {
                 }}
               >
                 <Check className="h-5 w-5 text-secondary" />
-                <span>Early access to limited-seat events</span>
+                <span>{t.newsletter.earlyAccess || "Early access to limited-seat events"}</span>
               </motion.li>
               <motion.li
                 className="flex items-center gap-2"
@@ -77,7 +80,7 @@ export function Newsletter({ locale }: { locale: Locale }) {
                 }}
               >
                 <Check className="h-5 w-5 text-secondary" />
-                <span>Exclusive content from industry experts</span>
+                <span>{t.newsletter.exclusiveContent || "Exclusive content from industry experts"}</span>
               </motion.li>
             </motion.ul>
           </motion.div>
@@ -90,21 +93,23 @@ export function Newsletter({ locale }: { locale: Locale }) {
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             <div className="space-y-4">
-              <h3 className="text-2xl font-bold text-white">Subscribe to Our Newsletter</h3>
+              <h3 className="text-2xl font-bold text-white">
+                {t.newsletter.subscribeTitle || "Subscribe to Our Newsletter"}
+              </h3>
               <div className="space-y-2">
                 <Input
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder={t.newsletter.enterEmail || "Enter your email"}
                   className="h-12 bg-white/20 text-white placeholder:text-white/70"
                 />
                 <Button className="w-full h-12 bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-                  Subscribe
+                  {t.newsletter.subscribe || "Subscribe"}
                 </Button>
               </div>
               <p className="text-center text-sm text-white/70">
-                By subscribing, you agree to our{" "}
+                {t.newsletter.agreeToTerms || "By subscribing, you agree to our"}{" "}
                 <Link href={`/${locale}/privacy`} className="underline">
-                  Privacy Policy
+                  {t.footer.privacy}
                 </Link>
               </p>
             </div>

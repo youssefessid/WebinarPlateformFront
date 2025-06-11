@@ -1,4 +1,3 @@
-// Password validation rules
 export const PASSWORD_MIN_LENGTH = 8
 export const PASSWORD_REQUIRES_UPPERCASE = true
 export const PASSWORD_REQUIRES_LOWERCASE = true
