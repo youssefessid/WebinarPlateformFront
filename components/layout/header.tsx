@@ -15,17 +15,18 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
 } from "@/components/ui/navigation-menu"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { UserAvatar } from "@/components/ui/user-avatar"
 import { Logo } from "@/components/ui/logo"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { useAuth } from "@/components/providers/auth-provider"
-import { Menu, Globe, ChevronRight } from "lucide-react"
+import { Menu, Globe, ChevronRight, Presentation } from "lucide-react"
 import { motion } from "framer-motion"
 import { CategoriesDropdown } from "@/components/layout/categories-dropdown"
 import type { Category } from "@/types/category"
 import { fetchCategoriesForHeader } from "@/services/category-service"
+import { checkSpeakerRole } from "@/services/speaker-service"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 export function Header({ locale }: { locale: Locale | undefined }) {
@@ -36,8 +37,8 @@ export function Header({ locale }: { locale: Locale | undefined }) {
   const { user, signOut } = useAuth()
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
-
-
+  const [isSpeaker, setIsSpeaker] = useState(false)
+  const [speakerCheckLoading, setSpeakerCheckLoading] = useState(true)
 
   const switchLanguage = (newLocale: Locale) => {
     const currentPath = pathname?.split("/").slice(2).join("/") || ""
@@ -59,6 +60,30 @@ export function Header({ locale }: { locale: Locale | undefined }) {
 
     loadCategories()
   }, [])
+
+  // Check if user has speaker role
+  useEffect(() => {
+    const checkSpeaker = async () => {
+      if (!user) {
+        setIsSpeaker(false)
+        setSpeakerCheckLoading(false)
+        return
+      }
+
+      try {
+        setSpeakerCheckLoading(true)
+        const hasSpeakerRole = await checkSpeakerRole()
+        setIsSpeaker(hasSpeakerRole)
+      } catch (error) {
+        console.error("Error checking speaker role:", error)
+        setIsSpeaker(false)
+      } finally {
+        setSpeakerCheckLoading(false)
+      }
+    }
+
+    checkSpeaker()
+  }, [user])
 
   return (
     <motion.header
@@ -95,6 +120,18 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                 </Link>
               </NavigationMenuItem>
 
+              {/* Speaker Dashboard Link - Only show if user is a speaker */}
+              {isSpeaker && !speakerCheckLoading && (
+                <NavigationMenuItem>
+                  <Link href={`/${validLocale}/speaker/dashboard`} legacyBehavior passHref>
+                    <NavigationMenuLink className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50">
+                      <Presentation className="mr-2 h-4 w-4" />
+                      {t.speaker?.dashboard?.title || "Speaker Dashboard"}
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+              )}
+
               <NavigationMenuItem>
                 <CategoriesDropdown locale={validLocale} />
               </NavigationMenuItem>
@@ -103,7 +140,6 @@ export function Header({ locale }: { locale: Locale | undefined }) {
         </div>
 
         <div className="flex items-center gap-4">
-
           <ThemeToggle />
 
           <DropdownMenu>
@@ -133,6 +169,21 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                 <DropdownMenuItem asChild>
                   <Link href={`/${validLocale}/profile/webinars`}>{t.navigation.myWebinars}</Link>
                 </DropdownMenuItem>
+                
+                {/* Speaker Dashboard in dropdown - Only show if user is a speaker */}
+                {isSpeaker && !speakerCheckLoading && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href={`/${validLocale}/speaker/dashboard`} className="flex items-center">
+                        <Presentation className="mr-2 h-4 w-4" />
+                        {t.speaker?.dashboard?.title || "Speaker Dashboard"}
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut}>{t.auth.signOut}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -169,6 +220,18 @@ export function Header({ locale }: { locale: Locale | undefined }) {
                   >
                     {t.navigation.webinars}
                   </Link>
+                  
+                  {/* Speaker Dashboard in mobile menu */}
+                  {isSpeaker && !speakerCheckLoading && (
+                    <Link
+                      href={`/${validLocale}/speaker/dashboard`}
+                      className="flex items-center gap-2 text-base font-medium transition-colors hover:text-primary"
+                    >
+                      <Presentation className="h-4 w-4" />
+                      {t.speaker?.dashboard?.title || "Speaker Dashboard"}
+                    </Link>
+                  )}
+                  
                   <div className="pt-3 border-t">
                     <p className="font-medium mb-2">{t.categories.title}</p>
                     <Accordion type="single" collapsible className="w-full">

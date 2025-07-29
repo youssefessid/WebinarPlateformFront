@@ -269,6 +269,50 @@ export interface Translations {
     online: string;
     offline: string;
 }
+speaker: {
+    dashboard: {
+      title: string;
+      description: string;
+      noAssignments: string;
+      noAssignmentsDescription: string;
+      liveStreaming: string;
+      liveStreamingPlural: string;
+      tabs: {
+        current: string;
+        upcoming: string;
+        past: string;
+      };
+      noCurrentWebinars: string;
+      noCurrentDescription: string;
+      streamStatus: string;
+      streamSettings: string;
+      prepareStream: string;
+      notReady: string;
+      webinarCompleted: string;
+    };
+    stream: {
+      configuration: string;
+      configurationDescription: string;
+      ingestServer: string;
+      streamKey: string;
+      streamKeyPrivate: string;
+      show: string;
+      hide: string;
+      copied: string;
+      copyFailed: string;
+      copyManually: string;
+      refreshStatus: string;
+      downloadObs: string;
+      done: string;
+      live: string;
+      offline: string;
+      streaming: string;
+      readyToStream: string;
+      liveDescription: string;
+      obsSetup: string;
+      obsSteps: string[];
+    };
+  };
 }
 
 const translations: Record<Locale, Translations> = {
@@ -542,6 +586,57 @@ const translations: Record<Locale, Translations> = {
       online: "Online",
       offline: "Offline",
     },
+    speaker: {
+    dashboard: {
+      title: "Speaker Dashboard",
+      description: "Manage your webinars and streaming configuration",
+      noAssignments: "No Speaker Assignments",
+      noAssignmentsDescription: "You haven't been assigned as a speaker for any webinars yet. Contact your administrator if you believe this is an error.",
+      liveStreaming: "webinar streaming live",
+      liveStreamingPlural: "webinars streaming live",
+      tabs: {
+        current: "Live & Ready",
+        upcoming: "Upcoming",
+        past: "Past"
+      },
+      noCurrentWebinars: "No webinars ready to stream right now",
+      noCurrentDescription: "Webinars appear here 15 minutes before their scheduled start time",
+      streamStatus: "Stream Status",
+      streamSettings: "Stream Settings",
+      prepareStream: "Prepare Stream",
+      notReady: "Not Ready",
+      webinarCompleted: "Webinar Completed"
+    },
+    stream: {
+      configuration: "Stream Configuration",
+      configurationDescription: "Configure your streaming software (OBS) with these settings for:",
+      ingestServer: "Ingest Server URL",
+      streamKey: "Stream Key",
+      streamKeyPrivate: "Keep your stream key private. Anyone with this key can stream to your webinar.",
+      show: "Show",
+      hide: "Hide",
+      copied: "Copied!",
+      copyFailed: "Copy failed",
+      copyManually: "Please copy the text manually",
+      refreshStatus: "Refresh Status",
+      downloadObs: "Download OBS",
+      done: "Done",
+      live: "LIVE",
+      offline: "OFFLINE",
+      streaming: "STREAMING",
+      readyToStream: "READY TO STREAM",
+      liveDescription: "Your stream is currently LIVE. Participants can now join and watch your webinar.",
+      obsSetup: "OBS Studio Setup Instructions:",
+      obsSteps: [
+        "Open OBS Studio and go to File → Settings → Stream",
+        "Set Service to \"Custom...\"",
+        "Paste the Ingest Server URL in the \"Server\" field",
+        "Paste the Stream Key in the \"Stream Key\" field",
+        "Click OK to save settings",
+        "Click Start Streaming when you're ready to go live"
+      ]
+    }
+  },
   },
   fr: {
           language:
@@ -814,6 +909,57 @@ const translations: Record<Locale, Translations> = {
       online: "En ligne",
       offline: "Hors ligne",
     },
+    speaker: {
+    dashboard: {
+      title: "Tableau de Bord Orateur",
+      description: "Gérez vos webinaires et configuration de streaming",
+      noAssignments: "Aucune Affectation d'Orateur",
+      noAssignmentsDescription: "Vous n'avez pas encore été assigné comme orateur pour des webinaires. Contactez votre administrateur si vous pensez qu'il s'agit d'une erreur.",
+      liveStreaming: "webinaire en direct",
+      liveStreamingPlural: "webinaires en direct",
+      tabs: {
+        current: "En Direct et Prêt",
+        upcoming: "À Venir",
+        past: "Passés"
+      },
+      noCurrentWebinars: "Aucun webinaire prêt à diffuser maintenant",
+      noCurrentDescription: "Les webinaires apparaissent ici 15 minutes avant leur heure prévue",
+      streamStatus: "Statut du Stream",
+      streamSettings: "Paramètres de Stream",
+      prepareStream: "Préparer le Stream",
+      notReady: "Pas Prêt",
+      webinarCompleted: "Webinaire Terminé"
+    },
+    stream: {
+      configuration: "Configuration de Stream",
+      configurationDescription: "Configurez votre logiciel de streaming (OBS) avec ces paramètres pour :",
+      ingestServer: "URL du Serveur d'Ingestion",
+      streamKey: "Clé de Stream",
+      streamKeyPrivate: "Gardez votre clé de stream privée. Toute personne avec cette clé peut diffuser sur votre webinaire.",
+      show: "Afficher",
+      hide: "Masquer",
+      copied: "Copié !",
+      copyFailed: "Échec de la copie",
+      copyManually: "Veuillez copier le texte manuellement",
+      refreshStatus: "Actualiser le Statut",
+      downloadObs: "Télécharger OBS",
+      done: "Terminé",
+      live: "EN DIRECT",
+      offline: "HORS LIGNE",
+      streaming: "STREAMING",
+      readyToStream: "PRÊT À DIFFUSER",
+      liveDescription: "Votre stream est actuellement EN DIRECT. Les participants peuvent maintenant rejoindre et regarder votre webinaire.",
+      obsSetup: "Instructions de Configuration d'OBS Studio :",
+      obsSteps: [
+        "Ouvrez OBS Studio et allez dans Fichier → Paramètres → Stream",
+        "Définissez le Service sur \"Personnalisé...\"",
+        "Collez l'URL du Serveur d'Ingestion dans le champ \"Serveur\"",
+        "Collez la Clé de Stream dans le champ \"Clé de Stream\"",
+        "Cliquez sur OK pour sauvegarder les paramètres",
+        "Cliquez sur Démarrer le Streaming quand vous êtes prêt à passer en direct"
+      ]
+    }
+  },
   },
 }
 

@@ -46,3 +46,15 @@ export interface WebinarFilters {
   status?: string
   language?: string
 }
+// Pagination interface
+export interface PaginatedResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  size: number
+  number: number
+  first: boolean
+  last: boolean
+  numberOfElements: number
+  empty: boolean
+}
