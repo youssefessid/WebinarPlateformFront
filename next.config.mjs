@@ -1,10 +1,12 @@
+// next.config.js
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
     return [
       {
         source: "/api/:path*",
-        destination: "http://localhost:8080/api/:path*", 
+        // Update this to point to your AWS API Gateway
+        destination: "https://22g4e9l7oa.execute-api.eu-west-1.amazonaws.com/dev/api/:path*", 
       },
     ]
   },
@@ -24,6 +26,11 @@ const nextConfig = {
   images: {
     unoptimized: true,
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '22g4e9l7oa.execute-api.eu-west-1.amazonaws.com',
+        pathname: '/**',
+      },
       {
         protocol: 'http',
         hostname: 'localhost',

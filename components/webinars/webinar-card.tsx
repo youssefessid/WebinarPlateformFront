@@ -6,7 +6,7 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { format, parseISO } from "date-fns"
-import { Calendar, Clock, Users } from "lucide-react"
+import { Calendar, Clock, Users, Play, Eye } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
@@ -19,16 +19,24 @@ import { useRouter } from "next/navigation"
 interface WebinarCardProps {
   webinar: Webinar
   locale?: Locale
+  isRegistered?: boolean
+  webinarStatus?: 'upcoming' | 'past' | 'live'
+  showRegisteredButtons?: boolean // New prop to indicate if we're in the user's registered webinars section
 }
 
-export function WebinarCard({ webinar, locale = "en" }: WebinarCardProps) {
+export function WebinarCard({ 
+  webinar, 
+  locale = "en", 
+  isRegistered: propIsRegistered,
+  webinarStatus,
+  showRegisteredButtons = false
+}: WebinarCardProps) {
   const { user } = useAuth()
   const [imageError, setImageError] = useState(false)
   const router = useRouter()
 
   const dateString = webinar.scheduledDateTime || webinar.date
 
- 
   const isValidDate = dateString && typeof dateString === "string"
 
   const dateToUse = isValidDate ? dateString : new Date().toISOString()
@@ -54,14 +62,90 @@ export function WebinarCard({ webinar, locale = "en" }: WebinarCardProps) {
 
   const displayStatus = webinar.status || getDisplayStatus(webinar)
 
-  const isRegistered = user?.registeredWebinars?.includes(
-    typeof webinar.id === "number" ? webinar.id.toString() : webinar.id,
-  )
+  // Determine if user is registered
+  const isRegistered = propIsRegistered !== undefined 
+    ? propIsRegistered 
+    : user?.registeredWebinars?.includes(
+        typeof webinar.id === "number" ? webinar.id.toString() : webinar.id,
+      )
+
+  // Determine webinar timing status
+  const getWebinarTimingStatus = () => {
+    if (webinarStatus) return webinarStatus
+    
+    const now = new Date()
+    const webinarDate = parsedDate
+    
+    // Check if it's currently live (within 15 minutes of start time)
+    const timeDiff = webinarDate.getTime() - now.getTime()
+    const fifteenMinutes = 15 * 60 * 1000
+    
+    if (timeDiff <= 0 && timeDiff > -fifteenMinutes) {
+      return 'live'
+    }
+    
+    return webinarDate > now ? 'upcoming' : 'past'
+  }
+
+  const timingStatus = getWebinarTimingStatus()
 
   const handleRegisterClick = (e: React.MouseEvent) => {
     if (!user) {
       e.preventDefault()
       router.push(`/${locale}/sign-in?redirect=/${locale}`)
+    }
+  }
+
+  const renderActionButton = () => {
+    // If we're showing registered buttons (user's webinars section)
+    if (showRegisteredButtons && isRegistered) {
+      if (timingStatus === 'upcoming' || timingStatus === 'live') {
+        return (
+          <Link href={`/${locale}/webinars/${webinar.id}/live`} className="w-full">
+            <Button className="w-full">
+              <Play className="mr-2 h-4 w-4" />
+              Watch Live Now
+            </Button>
+          </Link>
+        )
+      } else if (timingStatus === 'past') {
+        return (
+          <Link href={`/${locale}/webinars/${webinar.id}/replay`} className="w-full">
+            <Button variant="outline" className="w-full">
+              <Eye className="mr-2 h-4 w-4" />
+              Watch Replay
+            </Button>
+          </Link>
+        )
+      }
+    }
+
+    // Default behavior for general webinar browsing
+    if (isRegistered) {
+      return (
+        <Link href={`/${locale}/webinars/${webinar.id}`} className="w-full">
+          <Button variant="outline" className="w-full">
+            View Details
+          </Button>
+        </Link>
+      )
+    } else if (displayStatus === "replay" || timingStatus === 'past') {
+      return (
+        <Link href={`/${locale}/webinars/${webinar.id}`} className="w-full">
+          <Button variant="secondary" className="w-full">
+            <Eye className="mr-2 h-4 w-4" />
+            Watch Replay
+          </Button>
+        </Link>
+      )
+    } else {
+      return (
+        <Link href={`/${locale}/webinars/${webinar.id}/register`} className="w-full" onClick={handleRegisterClick}>
+          <Button className="w-full">
+            Register Now
+          </Button>
+        </Link>
+      )
     }
   }
 
@@ -76,6 +160,26 @@ export function WebinarCard({ webinar, locale = "en" }: WebinarCardProps) {
             className="object-cover transition-transform hover:scale-105"
             onError={() => setImageError(true)}
           />
+          {/* Status badge overlay */}
+          {showRegisteredButtons && (
+            <div className="absolute top-2 right-2">
+              {timingStatus === 'live' && (
+                <Badge variant="destructive" className="text-xs">
+                  LIVE
+                </Badge>
+              )}
+              {timingStatus === 'upcoming' && (
+                <Badge variant="default" className="text-xs">
+                  UPCOMING
+                </Badge>
+              )}
+              {timingStatus === 'past' && (
+                <Badge variant="secondary" className="text-xs">
+                  REPLAY
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
       </Link>
       <CardHeader className="p-4">
@@ -112,23 +216,7 @@ export function WebinarCard({ webinar, locale = "en" }: WebinarCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        {isRegistered ? (
-          <Link href={`/${locale}/webinars/${webinar.id}`} className="w-full">
-            <Button variant="outline" className="w-full">
-              View Details
-            </Button>
-          </Link>
-        ) : displayStatus === "replay" ? (
-          <Link href={`/${locale}/webinars/${webinar.id}`} className="w-full">
-            <Button variant="secondary" className="w-full">
-              Watch Replay
-            </Button>
-          </Link>
-        ) : (
-          <Link href={`/${locale}/webinars/${webinar.id}/register`} className="w-full" onClick={handleRegisterClick}>
-            <Button className="w-full">Register Now</Button>
-          </Link>
-        )}
+        {renderActionButton()}
       </CardFooter>
     </Card>
   )

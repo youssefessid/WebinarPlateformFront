@@ -1,30 +1,22 @@
 import axios from "axios"
 import { clearAuthTokens, getRefreshToken, setAuthTokens } from "./auth"
 
-
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:8080",
+  baseURL: "https://22g4e9l7oa.execute-api.eu-west-1.amazonaws.com/dev",
   headers: {
     "Content-Type": "application/json",
   },
   timeout: 30000,
-  withCredentials: true,
+  // Completely remove withCredentials to avoid CORS issues
 })
-
 
 axiosInstance.interceptors.request.use(
   (config) => {
-
     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null
-
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
-
-    config.headers["Access-Control-Allow-Origin"] = "*"
-    config.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-    config.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
 
     console.log("🚀 Making request:", {
       method: config.method?.toUpperCase(),
@@ -43,9 +35,13 @@ axiosInstance.interceptors.request.use(
 
 const refreshTokenCall = async (refreshToken: string) => {
   try {
-    const response = await axios.post("http://localhost:8080/auth/refresh", {
-      refresh_token: refreshToken,
-    })
+    const response = await axios.post(
+      "https://22g4e9l7oa.execute-api.eu-west-1.amazonaws.com/dev/auth/refresh",
+      {
+        refresh_token: refreshToken,
+      },
+      // Remove withCredentials from refresh call too
+    )
     return response
   } catch (error: any) {
     return Promise.reject(error)
@@ -80,9 +76,7 @@ axiosInstance.interceptors.response.use(
         error.code === "ERR_NETWORK" ||
         error.message?.includes("Network Error")
       ) {
-        const corsError = new Error(
-          "CORS error detected. The backend server may not be configured to accept requests from this origin.",
-        )
+        const corsError = new Error("CORS error detected. Please check your AWS API Gateway CORS configuration.")
         corsError.name = "CORSError"
         return Promise.reject(corsError)
       }

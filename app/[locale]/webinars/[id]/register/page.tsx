@@ -1,21 +1,21 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { getWebinarById } from "@/services/webinar-service"
+import { getWebinarByIdPublic } from "@/services/webinar-service"
 import { WebinarRegistrationPage } from "@/components/webinars/webinar-registration-page"
 import type { Locale } from "@/types/locale"
 
 interface WebinarRegisterPageProps {
-  params: {
+  params: Promise<{
     id: string
     locale: Locale
-  }
+  }>
 }
 
 export async function generateMetadata({ params }: WebinarRegisterPageProps): Promise<Metadata> {
-  const { id, locale } = params
+  const { id } = await params
 
   try {
-    const webinar = await getWebinarById(id)
+    const webinar = await getWebinarByIdPublic(id)
 
     if (!webinar) {
       return {
@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: WebinarRegisterPageProps): Pr
       description: webinar.description?.substring(0, 160),
     }
   } catch (error) {
+    console.error("Error generating metadata:", error)
     return {
       title: "Webinar Registration",
     }
@@ -35,10 +36,10 @@ export async function generateMetadata({ params }: WebinarRegisterPageProps): Pr
 }
 
 export default async function WebinarRegisterPage({ params }: WebinarRegisterPageProps) {
-  const { id, locale } = params
+  const { id, locale } = await params
 
   try {
-    const webinar = await getWebinarById(id)
+    const webinar = await getWebinarByIdPublic(id)
 
     if (!webinar) {
       notFound()
